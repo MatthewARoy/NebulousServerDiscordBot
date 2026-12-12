@@ -76,6 +76,12 @@ gitignored `vendor/` folder (built by the library's `scripts/vendor.py`); the
 Dockerfile installs the wheel only when it is present. A new slash command only
 appears in Discord after the owner runs the usual command sync.
 
+The release image is built by CI from a clean checkout, so it contains neither
+the wheel nor the corpus, and `deploy-to-oracle.sh` only ships that image.
+`/ask` therefore cannot be turned on in production yet: setting `ASK_ENABLED`
+there only logs that the library is not installed. Enabling it needs a way to
+get the private wheel and corpus into the verified image.
+
 | Variable | Default | Purpose |
 |---|---|---|
 | `ASK_ENABLED` | `false` | Master switch. |

@@ -83,6 +83,6 @@ ORACLE_SERVER_ISSUES.md
 # Claude Code personal settings (machine-local)
 .claude/settings.local.json
 
-# Private /ask library wheel and corpus, copied in at deploy time (never committed)
+# Private /ask library wheel and corpus for local image builds (never committed)
 vendor/
 ask_log*.sqlite
