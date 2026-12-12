@@ -45,6 +45,11 @@ COPY --chown=botuser:botuser . .
 # Make startup script executable (before switching to non-root user)
 RUN chmod +x /app/start-server.sh
 
+# Optional /ask library: a local build picks up the private nebulous_ask wheel
+# and its corpus from vendor/ (gitignored). CI builds from a clean checkout, so
+# the release image has neither and /ask stays off there.
+RUN if ls vendor/*.whl >/dev/null 2>&1; then pip install --no-cache-dir vendor/*.whl; fi
+
 # Switch to non-root user
 USER botuser
 
