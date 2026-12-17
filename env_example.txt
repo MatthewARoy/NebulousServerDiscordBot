@@ -34,7 +34,7 @@ STEAM_API_KEY=your_steam_api_key_here
 DISCORD_MESSAGE_CONTENT=false
 
 # UPDATE_INTERVAL=30                     # seconds between Steam polls
-# STATUS_MESSAGE_REFRESH_INTERVAL=86400  # seconds between fresh status messages (1 day)
+# STATUS_MESSAGE_RESET_HOUR=19  # hour (Pacific, DST-aware) a fresh status message is posted daily
 # MAX_SERVERS_DISPLAY=20                 # max servers shown in the status embed
 # PLAYER_THRESHOLD=40                    # players online to trigger notification
 # NOTIFICATION_INTERVAL=3600             # min seconds between threshold pings (1 hour)

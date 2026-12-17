@@ -16,6 +16,22 @@ PST = ZoneInfo("America/Los_Angeles")
 
 logger = logging.getLogger(__name__)
 
+
+def last_status_reset(now: datetime, hour: Optional[int] = None) -> datetime:
+    """Most recent daily status-message reset (``hour``:00 Pacific) at or before ``now``.
+
+    Built from the Pacific calendar date rather than by subtracting 24 h so
+    the boundary stays on the wall-clock hour across DST changes.
+    """
+    if hour is None:
+        hour = Config.STATUS_MESSAGE_RESET_HOUR
+    local_date = now.astimezone(PST).date()
+    boundary = datetime(local_date.year, local_date.month, local_date.day, hour, tzinfo=PST)
+    if boundary > now:
+        prev = local_date - timedelta(days=1)
+        boundary = datetime(prev.year, prev.month, prev.day, hour, tzinfo=PST)
+    return boundary
+
 class ServerMonitor:
     URL_HOST_PATTERN = re.compile(r'(?<!@)\b([a-z0-9][a-z0-9-]{0,62})\.([a-z]{2,24})(?=(?:/|\b))', re.IGNORECASE)
 
@@ -456,11 +472,11 @@ class ServerMonitor:
                         'created_at': status_message_created_at
                     }
             
-            # Check if we need to create a new message (based on configured interval or if no message exists)
+            # Post a fresh message once a day at the Pacific reset hour, or if none exists
             should_create_new = (
                 status_message is None or
                 status_message_created_at is None or
-                (now - status_message_created_at).total_seconds() >= Config.STATUS_MESSAGE_REFRESH_INTERVAL
+                status_message_created_at < last_status_reset(now)
             )
             
             if should_create_new:
@@ -518,8 +534,8 @@ class ServerMonitor:
         """
         try:
             # Search through recent messages in the channel
-            # Limit search to messages within the refresh interval window
-            time_limit = current_time - timedelta(seconds=Config.STATUS_MESSAGE_REFRESH_INTERVAL)
+            # Only adopt a message posted since the last daily reset
+            time_limit = last_status_reset(current_time)
             
             # Discord's history() fetches messages in reverse chronological order (newest first)
             async for message in channel.history(limit=100):

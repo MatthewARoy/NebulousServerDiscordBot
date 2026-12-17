@@ -58,7 +58,7 @@ SERVER_CONFIGS=[{"guild_id": 111, "status_channel_id": 222}, {"guild_id": 333, "
 |---|---|---|
 | `DISCORD_MESSAGE_CONTENT` | `true` | Legacy code fallback. Production and the example `.env` explicitly set `false`; keep it false and leave all privileged intents off. Recreate the container after an environment change. `--without-message-content` forces false locally. Startup logs the effective setting. |
 | `UPDATE_INTERVAL` | `30` | Seconds between Steam server polls. |
-| `STATUS_MESSAGE_REFRESH_INTERVAL` | `86400` | Seconds before posting a fresh status message (defaults to once per day). |
+| `STATUS_MESSAGE_RESET_HOUR` | `19` | Hour (0-23, Pacific time, DST-aware) when a fresh status message is posted each day. |
 | `MAX_SERVERS_DISPLAY` | `20` | Maximum servers shown in the status embed. |
 | `PLAYER_THRESHOLD` | `40` | Player count required to trigger a threshold notification. |
 | `NOTIFICATION_INTERVAL` | `3600` | Minimum seconds between threshold notifications. |
