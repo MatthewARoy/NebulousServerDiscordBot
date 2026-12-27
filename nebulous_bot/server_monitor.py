@@ -16,6 +16,22 @@ PST = ZoneInfo("America/Los_Angeles")
 
 logger = logging.getLogger(__name__)
 
+
+def last_status_renewal_time(now: datetime) -> datetime:
+    """Most recent daily renewal time (6pm Pacific) at or before ``now``.
+
+    A status message created before this moment is due for replacement.
+    Anchoring to the clock instead of the message's age keeps restarts and
+    deleted messages from shifting the schedule.
+    """
+    local_now = now.astimezone(PST)
+    renewal = local_now.replace(
+        hour=Config.STATUS_MESSAGE_RENEWAL_HOUR, minute=0, second=0, microsecond=0
+    )
+    if renewal > local_now:
+        renewal -= timedelta(days=1)
+    return renewal
+
 class ServerMonitor:
     URL_HOST_PATTERN = re.compile(r'(?<!@)\b([a-z0-9][a-z0-9-]{0,62})\.([a-z]{2,24})(?=(?:/|\b))', re.IGNORECASE)
 
@@ -413,7 +429,7 @@ class ServerMonitor:
             del self.game_start_times[old_id]
 
     async def _update_status_message(self):
-        """Update the persistent status message in Discord (create new one every hour)"""
+        """Update the persistent status message in Discord (replaced daily at 6pm Pacific)"""
         if not self.formatter:
             return
 
@@ -456,11 +472,11 @@ class ServerMonitor:
                         'created_at': status_message_created_at
                     }
             
-            # Check if we need to create a new message (based on configured interval or if no message exists)
+            # Check if we need to create a new message (daily 6pm Pacific renewal passed, or no message exists)
             should_create_new = (
                 status_message is None or
                 status_message_created_at is None or
-                (now - status_message_created_at).total_seconds() >= Config.STATUS_MESSAGE_REFRESH_INTERVAL
+                status_message_created_at < last_status_renewal_time(now)
             )
             
             if should_create_new:
@@ -518,8 +534,8 @@ class ServerMonitor:
         """
         try:
             # Search through recent messages in the channel
-            # Limit search to messages within the refresh interval window
-            time_limit = current_time - timedelta(seconds=Config.STATUS_MESSAGE_REFRESH_INTERVAL)
+            # Only reuse a message posted since the last daily renewal
+            time_limit = last_status_renewal_time(current_time)
             
             # Discord's history() fetches messages in reverse chronological order (newest first)
             async for message in channel.history(limit=100):
