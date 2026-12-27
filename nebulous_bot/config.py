@@ -132,7 +132,10 @@ class Config:
     # default total is 300 s, which would stall five minutes of a 30 s poll
     # loop; with this plus the 15 s A2S cap a sweep is bounded at ~35 s.
     STEAM_API_TIMEOUT = int(os.getenv('STEAM_API_TIMEOUT', 20))  # seconds
-    STATUS_MESSAGE_REFRESH_INTERVAL = int(os.getenv('STATUS_MESSAGE_REFRESH_INTERVAL', 86400))  # seconds - create new message daily (86400 = 24 hours)
+    # Pacific wall-clock hour at which the daily status message is replaced.
+    # The outgoing message freezes with its last contents, so this sits in
+    # the busy evening rather than overnight when the lobbies are empty.
+    STATUS_MESSAGE_RENEWAL_HOUR = 18
     MAX_SERVERS_DISPLAY = 20
     
     # Embed Configuration
